@@ -1,5 +1,9 @@
 # OpenCode GO 用量看板
 
+[English](./README_EN.md) | **中文**
+
+> 🚀 **在线体验（GitHub Pages 部署示例）：https://apale7.github.io/** — 打开即用，填入你的 Key 即可查询。
+
 纯前端 · Vue 3 + TypeScript + Vite 的 API Key 用量查询与汇总看板。
 
 把多个 opencode-go API Key 保存在浏览器本地（localStorage），一键查询每个 Key 在
@@ -26,7 +30,7 @@ Key 会整卡标红置顶。每个访问者看到的都是自己浏览器里的 
 ```bash
 npm install
 npm run dev        # 开发（/api 已配置代理到 opencode.ai）
-npm test           # 30 个单元/集成测试（vitest + jsdom + node）
+npm test           # 39 个单元/集成测试（vitest + jsdom + node）
 npm run build      # 产物输出到 dist/（自动带上 _worker.js）
 ```
 
@@ -45,6 +49,16 @@ npx wrangler pages deploy dist --project-name=opencode-go-usage
 
 或直接在 GitHub 仓库上连接 Cloudflare Pages（构建命令 `npm run build`，输出目录 `dist`）。
 
+### 部署到 GitHub Pages（静态示例站）
+
+本项目也演示了部署到 GitHub Pages：**https://apale7.github.io/**（把 `dist/` 内容推送到
+`<用户名>.github.io` 仓库即可，仓库自带 `.github/workflows/deploy.yml` 工作流，推送到
+`main` 分支即自动构建部署）。
+
+> ⚠️ **注意**：GitHub Pages 是纯静态托管，`_worker.js` 代理桥不会生效，且该 API 未开启 CORS，
+> 因此示例站上查询用量需在页面「设置 → 自定义代理」中配置一个可用的 CORS 代理模板
+> （如 `https://corsproxy.io/?url={url}`）；需要零配置开箱即用请用 Cloudflare Pages 方案。
+
 ### 请求模式说明
 
 | 模式 | 说明 |
@@ -61,13 +75,13 @@ npx wrangler pages deploy dist --project-name=opencode-go-usage
 ├── index.html              # Vite 入口
 ├── src/
 │   ├── api.ts              # 请求模式解析 + 超时 + 回退链
-│   ├── storage.ts          # localStorage 持久化（含数据校验）
+│   ├── storage.ts          # localStorage 持久化（含 schema 版本迁移）
 │   ├── store.ts            # 响应式状态（添加/删除/改名）
 │   ├── types.ts            # 类型与窗口元信息
-│   ├── utils/              # parse（响应/行解析、受限判定）format（时间/打码）
+│   ├── utils/              # parse（响应/行解析、受限判定）format（时间/打码）sort（排序）
 │   ├── composables/useTicker.ts  # 全局 1s 心跳（倒计时）
-│   └── components/         # StatsBar / KeyForm / KeyCard / WindowRow / SettingsModal
-└── tests/                  # parse / api / store / worker / App 集成 共 30 例
+│   └── components/         # StatsBar / KeyForm / KeyCard / WindowCell / SettingsModal
+└── tests/                  # parse / api / store / sort / worker / App 集成 共 39 例
 ```
 
 ## 安全说明
