@@ -73,12 +73,12 @@ function setupAutoRefresh() {
 }
 watch(() => state.settings.autoRefresh, setupAutoRefresh)
 
-/** 切回前台时立即刷新一次（距上次刷新超过 30s），避免久置数据陈旧 */
+/** 切回前台时兜底刷新：仅当距上次刷新已超过「配置的自动刷新间隔」才立即刷新，避免与定时刷新叠加 */
 let lastRefreshAt = 0
 function onVisibilityChange() {
   if (document.visibilityState !== 'visible') return
   if (!state.settings.autoRefresh || !state.keys.length) return
-  if (Date.now() - lastRefreshAt < 30_000) return
+  if (Date.now() - lastRefreshAt < state.settings.autoRefresh * 1000) return
   void queryAll()
 }
 
