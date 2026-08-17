@@ -32,6 +32,10 @@ describe('buildUrl', () => {
     expect(buildUrl('custom', '')).toBeNull()
     expect(buildUrl('auto', '')).toBeNull()
   })
+
+  it('custom {path} 路径前缀模板', () => {
+    expect(buildUrl('custom', 'https://example.com/opencode-api{path}')).toBe('https://example.com/opencode-api/usage')
+  })
 })
 
 describe('fetchUsage', () => {
@@ -48,6 +52,20 @@ describe('fetchUsage', () => {
     expect(r.ok).toBe(true)
     expect(captured.url).toContain(encodeURIComponent(API_DIRECT))
     expect(captured.auth).toBe(`Bearer ${GOOD_KEY}`)
+  })
+
+  it('custom {path} 模式：请求前缀 + /usage，透传 Authorization', async () => {
+    let seen = ''
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, opts: RequestInit) => {
+        seen = String(url)
+        return new Response(JSON.stringify(SAMPLE), { status: 200 })
+      }),
+    )
+    const r = await fetchUsage(GOOD_KEY, settings('custom', 'https://example.com/opencode-api{path}'))
+    expect(seen).toBe('https://example.com/opencode-api/usage')
+    expect(r.ok).toBe(true)
   })
 
   it('401 → 返回无效 key 错误', async () => {

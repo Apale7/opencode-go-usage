@@ -30,13 +30,13 @@ describe('store', () => {
     const s = loadState()
     expect(s.settings.theme).toBe('auto')
     expect(s.settings.autoRefresh).toBe(60)
-    expect(s.settings.v).toBe(2)
+    expect(s.settings.v).toBe(3)
   })
 
   it('loadState：v1 旧设置（autoRefresh=0 旧默认）迁移为每分钟', () => {
     localStorage.setItem('oug.v1', JSON.stringify({ keys: [], settings: { mode: 'auto', proxyUrl: '', autoRefresh: 0 } }))
     const s = loadState()
-    expect(s.settings.v).toBe(2)
+    expect(s.settings.v).toBe(3)
     expect(s.settings.autoRefresh).toBe(60) // 迁移生效
   })
 
@@ -47,6 +47,39 @@ describe('store', () => {
     )
     const s = loadState()
     expect(s.settings.autoRefresh).toBe(0)
+  })
+
+  it('loadState：v3 迁移（GH Pages 构建注入默认代理，覆盖旧设置）', () => {
+    vi.stubEnv('VITE_DEFAULT_PROXY', 'https://cchub.example.com/opencode-api{path}')
+    localStorage.setItem(
+      'oug.v1',
+      JSON.stringify({ keys: [], settings: { v: 2, mode: 'sameorigin', proxyUrl: '', autoRefresh: 0, theme: 'auto', sortKey: 'weekly' } }),
+    )
+    const s = loadState()
+    expect(s.settings.v).toBe(3)
+    expect(s.settings.proxyUrl).toBe('https://cchub.example.com/opencode-api{path}')
+    expect(s.settings.mode).toBe('auto')
+    vi.unstubAllEnvs()
+  })
+
+  it('loadState：自部署构建（无环境变量）保留用户代理设置', () => {
+    localStorage.setItem(
+      'oug.v1',
+      JSON.stringify({ keys: [], settings: { v: 2, mode: 'custom', proxyUrl: 'https://user.example.com/?url={url}', autoRefresh: 0, theme: 'auto', sortKey: 'weekly' } }),
+    )
+    const s = loadState()
+    expect(s.settings.v).toBe(3)
+    expect(s.settings.proxyUrl).toBe('https://user.example.com/?url={url}')
+    expect(s.settings.mode).toBe('custom')
+  })
+
+  it('loadState：全新访客在 GH Pages 构建下拿到默认代理', () => {
+    vi.stubEnv('VITE_DEFAULT_PROXY', 'https://cchub.example.com/opencode-api{path}')
+    localStorage.removeItem('oug.v1')
+    const s = loadState()
+    expect(s.settings.proxyUrl).toBe('https://cchub.example.com/opencode-api{path}')
+    expect(s.settings.mode).toBe('auto')
+    vi.unstubAllEnvs()
   })
 
   it('loadState：非法值回退默认', () => {

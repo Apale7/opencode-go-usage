@@ -47,9 +47,21 @@ Alternatively, connect Cloudflare Pages directly to the GitHub repo (build comma
 
 ### Deploying to GitHub Pages (static demo site)
 
-This project also demonstrates a GitHub Pages deployment: **https://apale7.github.io/** (push the contents of `dist/` to your `<username>.github.io` repo, or use the bundled `.github/workflows/deploy.yml` — pushing to the `main` branch builds and deploys automatically).
+This project also demonstrates a GitHub Pages deployment: **https://apale7.github.io/** (push the contents of `dist/` to your `<username>.github.io` repo).
 
-> ⚠️ **Note**: GitHub Pages is static-only hosting, so the `_worker.js` proxy bridge does not run there, and since the API has no CORS support, you must configure a working CORS proxy template on the demo site (Settings → Custom Proxy, e.g. `https://corsproxy.io/?url={url}`) for usage queries to succeed. For zero-config out-of-the-box queries, use the Cloudflare Pages option.
+> ⚠️ **Proxy relay notice (important)**: the official OpenCode API (`opencode.ai/zen/go/v1/usage`)
+> **does not support CORS**, so browsers cannot call it cross-origin directly — a proxy relay is
+> required for any frontend call. **On the GitHub Pages demo site (https://apale7.github.io/), usage
+> queries are relayed through the site owner's personal server (cchub.apale7.cn)** before reaching
+> opencode.ai: your requests carry your API key (Authorization header) through the owner's server.
+> Please be aware of this privacy boundary before using the demo.
+>
+> **Self-hosted builds are unaffected**: a plain `npm run build` output enables no proxy by default
+> and contains **no server information whatsoever**. For zero-config working queries, deploy to
+> Cloudflare Pages as described above (ships with the same-origin proxy bridge), or configure your
+> own proxy template in Settings → Custom Proxy (supports the `{url}` / `{path}` placeholders).
+>
+> To replicate the demo build (with the default proxy injected), use `npm run build:gh` (reads `.env.gh`).
 
 ### Request modes
 
@@ -58,7 +70,7 @@ This project also demonstrates a GitHub Pages deployment: **https://apale7.githu
 | Auto (default) | Tries in order: same-origin proxy → direct → custom proxy; returns the first success |
 | Same-origin proxy | `/api/usage`, works when deployed on CF Pages (or any site providing a same-origin proxy) |
 | Direct | Requests opencode.ai directly; only usable if the API enables CORS or the environment allows it |
-| Custom proxy | A template URL supporting the `{url}` placeholder, e.g. `https://corsproxy.io/?url={url}` |
+| Custom proxy | A template URL supporting the `{url}` (encoded full URL) / `{path}` (path prefix) placeholders, e.g. `https://corsproxy.io/?url={url}` or `https://example.com/opencode-api{path}` |
 
 ## Project Structure
 

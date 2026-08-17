@@ -47,7 +47,7 @@ function close() {
       </div>
 
       <div class="field">
-        <label>自定义代理模板（含 <code>{url}</code> 占位符，不带则自动拼接）</label>
+                <label>自定义代理模板（支持 <code>{url}</code> 完整URL编码 或 <code>{path}</code> 路径前缀，不带占位符则自动拼接编码 URL）</label>
         <input v-model="form.proxyUrl" class="proxy-url" placeholder="https://corsproxy.io/?url={url}" spellcheck="false" />
       </div>
 

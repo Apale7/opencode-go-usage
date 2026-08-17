@@ -13,8 +13,11 @@ export function buildUrl(mode: RequestMode, proxyUrl: string): string | null {
       return API_DIRECT
     case 'custom': {
       if (!proxyUrl.trim()) return null
-      const t = encodeURIComponent(API_DIRECT)
-      return proxyUrl.includes('{url}') ? proxyUrl.replace('{url}', t) : proxyUrl + t
+      if (proxyUrl.includes('{url}')) return proxyUrl.replace('{url}', encodeURIComponent(API_DIRECT))
+      // {path}：路径前缀模式，如 https://example.com/opencode-api{path} → …/opencode-api/usage
+      if (proxyUrl.includes('{path}')) return proxyUrl.replace('{path}', '/usage')
+      // 兼容旧写法：无占位符时拼接完整编码 URL
+      return proxyUrl + encodeURIComponent(API_DIRECT)
     }
     default:
       return null

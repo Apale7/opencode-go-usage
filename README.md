@@ -52,12 +52,19 @@ npx wrangler pages deploy dist --project-name=opencode-go-usage
 ### 部署到 GitHub Pages（静态示例站）
 
 本项目也演示了部署到 GitHub Pages：**https://apale7.github.io/**（把 `dist/` 内容推送到
-`<用户名>.github.io` 仓库即可，仓库自带 `.github/workflows/deploy.yml` 工作流，推送到
-`main` 分支即自动构建部署）。
+`<用户名>.github.io` 仓库即可）。
 
-> ⚠️ **注意**：GitHub Pages 是纯静态托管，`_worker.js` 代理桥不会生效，且该 API 未开启 CORS，
-> 因此示例站上查询用量需在页面「设置 → 自定义代理」中配置一个可用的 CORS 代理模板
-> （如 `https://corsproxy.io/?url={url}`）；需要零配置开箱即用请用 Cloudflare Pages 方案。
+> ⚠️ **代理转发说明（重要）**：OpenCode 官方 API（`opencode.ai/zen/go/v1/usage`）
+> **不支持 CORS**，浏览器无法跨域直连，因此必须经过代理转发才能在前端调用。
+> **GitHub Pages 演示站（https://apale7.github.io/）的用量查询请求会经过站主个人服务器
+> （cchub.apale7.cn）转发**到 opencode.ai：请求会携带你的 API Key（Authorization 头），
+> 由站主服务器透传后到达官方 API，请知悉该隐私边界后再使用。
+>
+> **自部署版本不受影响**：普通 `npm run build` 产物默认不启用任何代理，且**不包含任何
+> 服务器信息**；如需开箱即用的查询体验，建议按上文部署到 Cloudflare Pages（自带同源代理桥），
+> 或自行在「设置 → 自定义代理」配置代理模板（支持 `{url}` / `{path}` 占位符）。
+>
+> 若需复刻演示站的构建方式（注入默认代理），使用 `npm run build:gh`（读取 `.env.gh`）。
 
 ### 请求模式说明
 
@@ -66,7 +73,7 @@ npx wrangler pages deploy dist --project-name=opencode-go-usage
 | 自动(默认) | 依次尝试：同源代理 → 直连 → 自定义代理，取第一个成功者 |
 | 同源代理 | `/api/usage`，部署在 CF Pages（或任意实现同源代理的站点）时生效 |
 | 直连 | 直接请求 opencode.ai，仅当 API 开启 CORS 或浏览器环境允许时可用 |
-| 自定义代理 | 填模板 URL，支持 `{url}` 占位符，如 `https://corsproxy.io/?url={url}` |
+| 自定义代理 | 填模板 URL，支持 `{url}`（完整 URL 编码）/ `{path}`（路径前缀）占位符，如 `https://corsproxy.io/?url={url}` 或 `https://example.com/opencode-api{path}` |
 
 ## 项目结构
 
