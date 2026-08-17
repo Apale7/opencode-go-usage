@@ -1,0 +1,27 @@
+{
+  "name": "opencode-go-usage",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "纯前端 OpenCode GO API Key 用量查询与汇总看板 (Vue3 + TS + Vite)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build && node scripts/copy-worker.mjs",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.1",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^3.2.7",
+    "vue-tsc": "^2.2.0"
+  }
+}
