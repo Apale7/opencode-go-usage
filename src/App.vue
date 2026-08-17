@@ -56,6 +56,12 @@ async function queryAll() {
 }
 
 /* ---------------- 自动刷新 ---------------- */
+/** 秒数 → 可读间隔文案 */
+function fmtInterval(sec: number): string {
+  if (sec <= 0) return ''
+  if (sec % 60 === 0) return `${sec / 60} 分钟`
+  return `${sec} 秒`
+}
 let autoTimer: number | undefined
 function setupAutoRefresh() {
   if (autoTimer !== undefined) clearInterval(autoTimer)
@@ -205,7 +211,7 @@ function onAdd(text: string) {
       <select class="sort-select" :value="state.settings.sortKey" title="排序规则（100% 最后 · 0% 中间 · 0-100% 升序最前）" @change="setSortKey">
         <option v-for="(label, k) in SORT_LABELS" :key="k" :value="k">{{ label }}</option>
       </select>
-      <span v-if="state.settings.autoRefresh" class="auto-hint">自动刷新：每 {{ state.settings.autoRefresh }} 秒</span>
+      <span v-if="state.settings.autoRefresh" class="auto-hint">自动刷新：每 {{ fmtInterval(state.settings.autoRefresh) }}</span>
     </div>
 
     <div v-if="state.keys.length" class="list">

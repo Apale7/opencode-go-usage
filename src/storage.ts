@@ -3,11 +3,11 @@ import type { PersistedState } from './types'
 const LS_KEY = 'oug.v1'
 
 /**
- * v1：默认关闭自动刷新；v2：默认每分钟自动刷新；v3：GitHub Pages 构建默认注入站主代理
+ * v1：默认关闭自动刷新；v2：默认每分钟；v3：GH Pages 构建默认注入站主代理；v4：默认 5 分钟
  * 注意：自部署构建（无 VITE_DEFAULT_PROXY）不包含任何代理信息
  */
-const SCHEMA_V = 3
-const DEFAULTS = { v: SCHEMA_V, mode: 'auto', proxyUrl: '', autoRefresh: 60, theme: 'auto', sortKey: 'weekly' } as const
+const SCHEMA_V = 4
+const DEFAULTS = { v: SCHEMA_V, mode: 'auto', proxyUrl: '', autoRefresh: 300, theme: 'auto', sortKey: 'weekly' } as const
 
 /** GitHub Pages 演示站构建时通过 VITE_DEFAULT_PROXY 注入默认代理模板；自部署为空 */
 function envDefaultProxy(): string {
@@ -50,8 +50,12 @@ function normalize(raw: unknown): PersistedState {
   const s = (typeof d.settings === 'object' && d.settings !== null ? d.settings : {}) as Record<string, unknown>
   const v = Number(s.v) || 1
   const mode = ['auto', 'sameorigin', 'direct', 'custom'].includes(String(s.mode)) ? (s.mode as PersistedState['settings']['mode']) : 'auto'
-  // v1 → v2 迁移：旧默认是“关闭自动刷新”，新默认是“每分钟”；仅迁移一次，之后显式选择仍被尊重
-  const autoRefresh = v < 2 ? DEFAULTS.autoRefresh : [0, 30, 60, 300].includes(Number(s.autoRefresh)) ? Number(s.autoRefresh) : DEFAULTS.autoRefresh
+  // 刷新间隔：0=关闭，或 10~86400 的整数秒；其余非法值回退默认
+  const rawN = Number(s.autoRefresh)
+  const validInterval = rawN === 0 || (Number.isInteger(rawN) && rawN >= 10 && rawN <= 86400)
+  let autoRefresh = v < 2 ? DEFAULTS.autoRefresh : validInterval ? rawN : DEFAULTS.autoRefresh
+  // v3 → v4 迁移：旧默认 60 秒 → 新默认 300 秒（仅当从未改过默认值时）
+  if (v < 4 && autoRefresh === 60) autoRefresh = DEFAULTS.autoRefresh
   // v2 → v3 迁移：GitHub Pages 演示构建注入默认代理；自部署构建无环境变量时保留用户原值
   const defaultProxy = envDefaultProxy()
   const proxyUrl = v < 3 && defaultProxy ? defaultProxy : typeof s.proxyUrl === 'string' ? s.proxyUrl : ''

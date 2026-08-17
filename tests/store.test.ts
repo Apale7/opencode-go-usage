@@ -29,15 +29,45 @@ describe('store', () => {
     localStorage.setItem('oug.v1', JSON.stringify({ keys: [], settings: { mode: 'auto', proxyUrl: '' } }))
     const s = loadState()
     expect(s.settings.theme).toBe('auto')
-    expect(s.settings.autoRefresh).toBe(60)
-    expect(s.settings.v).toBe(3)
+    expect(s.settings.autoRefresh).toBe(300)
+    expect(s.settings.v).toBe(4)
   })
 
-  it('loadState：v1 旧设置（autoRefresh=0 旧默认）迁移为每分钟', () => {
+  it('loadState：v1 旧设置（autoRefresh=0 旧默认）迁移为 300s', () => {
     localStorage.setItem('oug.v1', JSON.stringify({ keys: [], settings: { mode: 'auto', proxyUrl: '', autoRefresh: 0 } }))
     const s = loadState()
-    expect(s.settings.v).toBe(3)
-    expect(s.settings.autoRefresh).toBe(60) // 迁移生效
+    expect(s.settings.v).toBe(4)
+    expect(s.settings.autoRefresh).toBe(300) // 迁移生效
+  })
+
+  it('loadState：v3 旧默认 60s 迁移为 300s', () => {
+    localStorage.setItem(
+      'oug.v1',
+      JSON.stringify({ keys: [], settings: { v: 3, mode: 'auto', proxyUrl: '', autoRefresh: 60, theme: 'auto', sortKey: 'weekly' } }),
+    )
+    const s = loadState()
+    expect(s.settings.v).toBe(4)
+    expect(s.settings.autoRefresh).toBe(300)
+  })
+
+  it('loadState：显式设置的间隔（非旧默认 60）被保留', () => {
+    for (const keep of [0, 30, 120, 300, 3600]) {
+      localStorage.setItem(
+        'oug.v1',
+        JSON.stringify({ keys: [], settings: { v: 3, mode: 'auto', proxyUrl: '', autoRefresh: keep, theme: 'auto', sortKey: 'weekly' } }),
+      )
+      expect(loadState().settings.autoRefresh).toBe(keep)
+    }
+  })
+
+  it('loadState：非法间隔回退默认 300s', () => {
+    for (const bad of [5, 99999, -1, 60.5]) {
+      localStorage.setItem(
+        'oug.v1',
+        JSON.stringify({ keys: [], settings: { v: 4, mode: 'auto', proxyUrl: '', autoRefresh: bad, theme: 'auto', sortKey: 'weekly' } }),
+      )
+      expect(loadState().settings.autoRefresh).toBe(300)
+    }
   })
 
   it('loadState：v2 设置尊重显式关闭自动刷新', () => {
@@ -56,7 +86,7 @@ describe('store', () => {
       JSON.stringify({ keys: [], settings: { v: 2, mode: 'sameorigin', proxyUrl: '', autoRefresh: 0, theme: 'auto', sortKey: 'weekly' } }),
     )
     const s = loadState()
-    expect(s.settings.v).toBe(3)
+    expect(s.settings.v).toBe(4)
     expect(s.settings.proxyUrl).toBe('https://cchub.example.com/opencode-api{path}')
     expect(s.settings.mode).toBe('auto')
     vi.unstubAllEnvs()
@@ -68,7 +98,7 @@ describe('store', () => {
       JSON.stringify({ keys: [], settings: { v: 2, mode: 'custom', proxyUrl: 'https://user.example.com/?url={url}', autoRefresh: 0, theme: 'auto', sortKey: 'weekly' } }),
     )
     const s = loadState()
-    expect(s.settings.v).toBe(3)
+    expect(s.settings.v).toBe(4)
     expect(s.settings.proxyUrl).toBe('https://user.example.com/?url={url}')
     expect(s.settings.mode).toBe('custom')
   })
@@ -88,7 +118,7 @@ describe('store', () => {
     expect(s.keys).toEqual([])
     expect(s.settings.mode).toBe('auto')
     expect(s.settings.theme).toBe('auto')
-    expect(s.settings.autoRefresh).toBe(60)
+    expect(s.settings.autoRefresh).toBe(300)
   })
 
   it('addKeys：批量添加并去重，返回新增项', () => {

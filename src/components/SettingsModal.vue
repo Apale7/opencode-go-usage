@@ -23,7 +23,13 @@ watch(
 )
 
 function close() {
-  emit('close', { mode: form.mode, proxyUrl: form.proxyUrl.trim(), autoRefresh: Number(form.autoRefresh) || 0 })
+  const n = Number(form.autoRefresh)
+  emit('close', {
+    mode: form.mode,
+    proxyUrl: form.proxyUrl.trim(),
+    // 非法值回退默认 300；0 表示关闭
+    autoRefresh: n === 0 ? 0 : n >= 10 && n <= 86400 ? n : 300,
+  })
 }
 </script>
 
@@ -52,13 +58,8 @@ function close() {
       </div>
 
       <div class="field">
-        <label>自动刷新（仅页面可见时）</label>
-        <select v-model="form.autoRefresh">
-          <option :value="0">关闭</option>
-          <option :value="30">每 30 秒</option>
-          <option :value="60">每 1 分钟（默认）</option>
-          <option :value="300">每 5 分钟</option>
-        </select>
+        <label>自动刷新间隔（秒）· 0 = 关闭 · 范围 10~86400（仅页面可见时执行）</label>
+        <input v-model.number="form.autoRefresh" type="number" min="0" max="86400" step="10" placeholder="默认 300" />
       </div>
 
       <div class="modal-actions">

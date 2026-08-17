@@ -3,6 +3,9 @@
 [中文](./README.md) | **English**
 
 > 🚀 **Live demo (GitHub Pages deployment example): https://apale7.github.io/** — open it, paste your keys, and query away.
+>
+> ⚠️ **Privacy notice (read first)**: the official OpenCode API does not support CORS, so browsers cannot call it cross-origin directly. On this demo site, usage queries are **relayed through the site owner's personal server (cchub.apale7.cn)** before reaching opencode.ai — your requests carry your API key (Authorization header).
+> **Please only use the demo if you accept this privacy boundary**; self-hosted builds never route through any third-party server.
 
 A pure frontend dashboard for querying and summarizing your OpenCode GO API key usage, built with **Vue 3 + TypeScript + Vite**.
 
@@ -12,7 +15,7 @@ Store multiple opencode-go API keys in your browser's localStorage, then query e
 
 - Batch add keys (line formats: `sk-xxx` / `sk-xxx nickname` / `nickname sk-xxx`, automatic dedup)
 - **Keys are queried immediately after being added or imported** — no manual trigger needed
-- **Auto-refresh every minute by default** (configurable to 30s / 5min / off; runs only while the page is visible)
+- **Auto-refresh every 5 minutes by default** (customizable seconds in Settings, or off; runs only while the page is visible)
 - Nickname display with inline rename, masked key display/copy
 - Compact card layout: nickname + masked key stacked on the left (fixed column width so badges and the show/copy/delete buttons align perfectly across cards), with the 5h/weekly/monthly windows compressed into one row on the right
 - Sorting rules (default: by weekly): **0 < percent < 100 ascending first → 0% in the middle → ≥100% last**; keys without data or with failed queries sink to the bottom. Switch anytime to monthly / 5h rolling / by nickname
